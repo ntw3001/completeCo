@@ -7,9 +7,15 @@ export default function VerifyEmailPage() {
   const [verified, setVerified] = useState(false)
   const [error, setError] = useState(false)
 
-  const [token, setToken] = useState(() => {
-    return window.location.search.split('=')[1]
-  })
+  const [token, setToken] = useState('')
+
+  useEffect(() => {
+    const urlToken = new URLSearchParams(window.location.search).get('token')
+    if (urlToken) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setToken(urlToken)
+    }
+  }, [])
 
   useEffect(() => {
     if(token.length > 0) {

@@ -10,7 +10,9 @@ type SendEmailProps = {
 
 export const sendEmail = async({email, emailType, userId}: SendEmailProps) => {
   try {
-    const hashedToken = bcryptjs.hash(userId.toString(), 10)
+    const hashedToken = await bcryptjs.hash(userId.toString(), 10)
+        console.log('Token type:', typeof hashedToken)
+        console.log('Token:', hashedToken)
 
     if (emailType === "VERIFY") {
       await User.findByIdAndUpdate(userId,
@@ -18,6 +20,7 @@ export const sendEmail = async({email, emailType, userId}: SendEmailProps) => {
           verifyTokenExpiry: Date.now() + 3600000},
         // {new: true, runValidators: true}
       )
+          console.log('Verification token saved to database')
     } else if (emailType ==="RESET") {
       await User.findByIdAndUpdate(userId,
         {forgotPasswordToken: hashedToken,
@@ -41,10 +44,12 @@ export const sendEmail = async({email, emailType, userId}: SendEmailProps) => {
       subject: emailType === 'VERIFY' ? "Verify your email" : "Reset your password",
       html: `<p>Click <a href="${process.env.DOMAIN}/verifyemail?token=${hashedToken}">here</a> to ${emailType === "VERIFY" ? "verify your email" : "reset your password"}
       or copy and paste the link below in your browser.
-      <br> ${process.env.domain}/verifyemail?token=${hashedToken}</p>`
+      <br> ${process.env.DOMAIN}/verifyemail?token=${hashedToken}</p>`
     }
 
+        console.log('Attempting to send email through Mailtrap')
     const mailResponse = await transporter.sendMail(mailOptions)
+        console.log('Email sent:', mailResponse.messageId)
 
     return mailResponse
 
@@ -53,4 +58,6 @@ export const sendEmail = async({email, emailType, userId}: SendEmailProps) => {
     error instanceof Error ? error.message : 'Something went wrong'
   )
 }
+
+
 }

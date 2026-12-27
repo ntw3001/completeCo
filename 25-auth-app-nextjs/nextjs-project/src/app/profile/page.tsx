@@ -15,6 +15,7 @@ export default function ProfilePage() {
     try {
       await axios.get('api/users/logout')
       toast.success('Logout successful')
+      router.push('/login')
     } catch (error) {
       const message = error instanceof Error
         ? error.message

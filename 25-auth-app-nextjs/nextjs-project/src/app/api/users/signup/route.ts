@@ -7,11 +7,15 @@ import { sendEmail } from "@/helpers/mailer"
 export async function POST(request: NextRequest){
   try {
     await connect()
+        console.log('Database:', User.db.name)
+        console.log('Collection:', User.collection.name)
+        console.log('Connection:', User.db.host)
     const reqBody = await request.json()
     const {username, email, password} = reqBody
-    console.log(reqBody)
+        console.log(reqBody)
 
     const user = await User.findOne({email})
+        console.log('Found user:', user)
 
     if(user) {
       return NextResponse.json({error: 'user already exists'}, {status: 400})
